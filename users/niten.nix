@@ -243,7 +243,7 @@ let
     rustc # Rust compiler
     clj-kondo # Clojure linter
     clojure # Clojure programming language
-    github
+    gitlab
     github-cli
     github-mcp-server
     gitlab
