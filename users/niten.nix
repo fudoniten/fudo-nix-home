@@ -243,10 +243,9 @@ let
     rustc # Rust compiler
     clj-kondo # Clojure linter
     clojure # Clojure programming language
-    glab
     github-cli
     github-mcp-server
-    gitlab
+    glab
     go # Go programming language
     guile # GNU Guile Scheme
     jdk # Java Development Kit
