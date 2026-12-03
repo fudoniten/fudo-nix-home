@@ -24,14 +24,9 @@
 #     };
 #   };
 
-{ stylix, nixpkgsUnstable, ... }@inputs:
+{ stylix, ... }@inputs:
 
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 
 with lib;
 let
@@ -52,43 +47,28 @@ let
     { username, config-user, ... }:
     if isNull config-user then username else config-user;
 
-  versionSetModule = usernames: stateVersion: _: {
-    config = mkIf cfg.enable {
-      home-manager.users = genAttrs usernames (username: {
-        home = { inherit stateVersion; };
-      });
-    };
-  };
+  # Users without a users/<name>.nix get no Home Manager config at all.
+  existingUsers = filter (userOpts: pathExists ./users/${getConfigUser userOpts}.nix) cfg.users;
 
-  hmModulesModule = usernames: _: {
-    config = mkIf cfg.enable {
-      home-manager.users = listToAttrs (
-        map (
-          { username, ... }@userOpts:
-          nameValuePair username {
-            imports = [
-              (import ./modules/modules.nix {
-                inherit inputs userOpts;
-                systemOpts = config.fudo.home-manager.system;
-              })
-            ];
-          }
-        ) existingUsers
-      );
-    };
-  };
-
-  commonModule = usernames: _: {
-    config = mkIf cfg.enable {
-      home-manager.users = genAttrs usernames (username: {
-        imports = [ stylix.homeModules.stylix ];
-      });
-    };
-  };
-
-  homeFileExists = userOpts: pathExists ./users/${getConfigUser userOpts}.nix;
-
-  existingUsers = filter homeFileExists cfg.users;
+  # Everything one user's Home Manager config is made of; flake.nix's
+  # standalone mkModule.niten loads the same set, plus Locket. Separate
+  # definitions, user config first, keep list options (home.packages, ...)
+  # merging in close to their old order, so hosts barely rebuild.
+  userModule =
+    userOpts:
+    mkMerge [
+      (import ./users/${getConfigUser userOpts}.nix inputs userOpts cfg.system)
+      { home.stateVersion = cfg.system.stateVersion; }
+      {
+        imports = [
+          (import ./modules/modules.nix {
+            inherit inputs userOpts;
+            systemOpts = cfg.system;
+          })
+        ];
+      }
+      { imports = [ stylix.homeModules.stylix ]; }
+    ];
 
 in
 {
@@ -129,26 +109,11 @@ in
     };
   };
 
-  imports =
-    let
-      usernames = map (opts: opts.username) existingUsers;
-    in
-    [
-      (versionSetModule usernames cfg.system.stateVersion)
-      (hmModulesModule usernames)
-      (commonModule usernames)
-    ];
-
   config = mkIf cfg.enable {
     home-manager = {
       useGlobalPkgs = true;
       users = listToAttrs (
-        map (
-          { username, ... }@opts:
-          nameValuePair username (
-            import ./users/${getConfigUser opts}.nix inputs opts config.fudo.home-manager.system
-          )
-        ) existingUsers
+        map (userOpts: nameValuePair userOpts.username (userModule userOpts)) existingUsers
       );
     };
   };
