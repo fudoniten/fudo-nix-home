@@ -7,7 +7,7 @@ Internal repository for managing [Home Manager](https://github.com/nix-community
 ## What This Repo Does
 
 - Manages user-specific NixOS/Home Manager configurations for Fudo Project users
-- Provides custom modules (Doom Emacs, Hyprland, StumpWM, VR, SuperCollider, Locket secrets) that we commonly use
+- Provides custom modules (Doom Emacs, Hyprland, VR, SuperCollider, Locket secrets) that we commonly use
 - Supports multiple desktop environments (X11, Wayland, macOS, headless)
 - Can be deployed as a NixOS module or standalone Home Manager configuration
 
@@ -29,7 +29,6 @@ Internal repository for managing [Home Manager](https://github.com/nix-community
 │   │   ├── hyprland/      # Hyprland assets (hypridle, wofi configs)
 │   │   ├── quickshell.nix # Quickshell bar (QML desktop shell)
 │   │   ├── quickshell/    # Quickshell QML sources
-│   │   ├── stumpwm.nix    # StumpWM (X11) window manager
 │   │   └── vr.nix         # VR desktop support
 │   ├── services/
 │   │   └── supercollider.nix # SuperCollider audio server
@@ -345,12 +344,6 @@ already covers (package, `activeConfig`) can be set through
 
 See [docs/quickshell.md](docs/quickshell.md) for the live-editing workflow and
 the `fudo-quickshell` helper.
-
-#### StumpWM (`programs.stumpwm`)
-
-[StumpWM](https://stumpwm.github.io/) tiling window manager for X11 users
-(`desktopType = "x"`). Enable with `programs.stumpwm.enable = true;`. See
-[`docs/stumpwm-cheatsheet.pdf`](docs/stumpwm-cheatsheet.pdf) for keybindings.
 
 #### VR (`programs.vr`)
 
