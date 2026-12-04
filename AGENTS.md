@@ -78,13 +78,13 @@ module.nix         # NixOS module: the fudo.home-manager.* option namespace
 modules/           # custom Home Manager modules (imported by every user)
 ├── default.nix / modules.nix   # aggregators
 ├── locket/        # profile-based secrets (default.nix + options.nix)
-├── programs/      # agent-context, doom-emacs, hyprland, opencode, quickshell, stumpwm, vr
+├── programs/      # agent-context, doom-emacs, hyprland, opencode, quickshell, vr
 ├── services/      # supercollider
 └── styling.nix    # stylix theming glue
 users/             # one file per user (curried-function convention above)
 bin/               # Locket CLI (locket, locket-add, locket-check, …)
 secrets/           # Locket-encrypted secrets + profiles/ public keys
-docs/              # WM cheatsheets (hyprland, stumpwm) + quickshell.md
+docs/              # Hyprland cheatsheet + quickshell.md
 .githooks/         # pre-commit hook (prevents committing private keys)
 run-tests.sh       # local test runner (mirrors CI)
 tests/eval.nix     # evaluates every user config, both paths, incl. darwin

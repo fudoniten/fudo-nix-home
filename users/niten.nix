@@ -523,9 +523,6 @@ builtins.seq checkArgs {
       doomConfigSource = inputs.niten-doom-config;
     };
 
-    # StumpWM window manager (X11 only)
-    programs.stumpwm = mkIf (systemCfg.desktop.type == "x") { enable = true; };
-
     # Hyprland + Quickshell, offered as a second session alongside the host's
     # default desktop (COSMIC on system7). Selected at the greeter, so the
     # default session is still there to fall back to if the bar misbehaves.
