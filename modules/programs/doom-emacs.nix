@@ -54,7 +54,6 @@ let
       (aspellWithDicts (
         ds: with ds; [
           en
-          en-computers
           en-science
         ]
       )) # Spell checking
