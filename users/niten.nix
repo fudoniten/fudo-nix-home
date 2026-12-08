@@ -298,9 +298,17 @@ let
     yq # YAML/XML processor
 
     # Container and cloud tools
+    argocd
+    crane
+    kargo
     kubectl # Kubernetes command-line tool
+    kubernetes-helm
     fluxcd # GitOps Kubernetes operator
     flux # Flux control tool
+    k9s
+    openziti
+    ssm-session-manager-plugin
+    terraform
 
     # Smart home and IoT
     home-assistant-cli # Command-line interface for Home Assistant
