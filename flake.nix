@@ -16,10 +16,10 @@
   description = "Fudo Home Manager Configuration";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgsUnstable.url = "nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Doom's module library was moved out of the core repo (upstream commit
@@ -38,7 +38,7 @@
       flake = false;
     };
     fudo-pkgs = {
-      url = "github:fudoniten/fudo-nix-pkgs/26.05";
+      url = "github:fudoniten/fudo-nix-pkgs/26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     fudo-fonts = {
@@ -46,7 +46,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     stylix = {
-      url = "github:danth/stylix/release-26.05";
+      url = "github:danth/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     polymuse = {
