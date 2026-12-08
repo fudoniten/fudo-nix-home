@@ -54,7 +54,6 @@ let
       (aspellWithDicts (
         ds: with ds; [
           en
-          en-science
         ]
       )) # Spell checking
       babashka # Clojure scripting
