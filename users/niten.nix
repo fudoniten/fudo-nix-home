@@ -306,7 +306,6 @@ let
     fluxcd # GitOps Kubernetes operator
     flux # Flux control tool
     k9s
-    openziti
     ssm-session-manager-plugin
     terraform
 
