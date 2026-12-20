@@ -120,6 +120,33 @@ sudo nixos-rebuild switch --flake .#your-hostname
 
 Use this if you're on a non-NixOS system or don't have root access.
 
+**Quick install.** With Nix installed, one command sets up the niten config
+for whoever is logged in:
+
+```bash
+# Personal machine (email defaults to niten@fudo.org)
+nix --extra-experimental-features 'nix-command flakes' \
+  run github:fudoniten/fudo-nix-home/26.05#install
+
+# Work machine: asks for the work email, and adds git-lfs and ~/bin on PATH
+nix --extra-experimental-features 'nix-command flakes' \
+  run github:fudoniten/fudo-nix-home/26.05#install-work
+```
+
+From a checkout, `nix run .#install` does the same. The installer detects the
+desktop type (X11/Wayland/none/macOS), shows what it will do and asks first,
+writes `~/.config/home-manager/flake.nix` (the same flake as the manual steps
+below, plus `targets.genericLinux.enable` on Linux), turns on flakes in
+`~/.config/nix/nix.conf` if needed, and runs the first `home-manager switch -b
+backup`. After that, `home-manager switch` applies changes and `nix flake
+update --flake ~/.config/home-manager` pulls updates. Pass `--help` (after
+`--`) for overrides such as `--desktop`, `--email` or `--force`.
+
+On Linux, if the switch prints a `sudo .../non-nixos-gpu-setup` command, run
+it once so Nix-built GUI apps (kitty, Emacs) can use the GPU.
+
+The manual steps:
+
 **1. Install Nix (if needed):**
 
 ```bash
