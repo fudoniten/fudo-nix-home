@@ -44,7 +44,7 @@ let
   '';
 
   # Access unstable packages for bleeding-edge tools
-  pkgsUnstable = inputs.nixpkgsUnstable.legacyPackages."${pkgs.system}";
+  pkgsUnstable = inputs.nixpkgsUnstable.legacyPackages."${pkgs.stdenv.hostPlatform.system}";
 
   # Default Emacs dependencies
   # These packages are required for Doom Emacs to function properly
@@ -208,9 +208,9 @@ let
           };
 
           # Polymuse music composition packages from separate flakes
-          polymusePkg = inputs.polymuse.packages."${pkgs.system}".default;
-          typewritePkg = inputs.typewrite.packages."${pkgs.system}".default;
-          canonPkg = inputs.canon.packages."${pkgs.system}".default;
+          polymusePkg = inputs.polymuse.packages."${pkgs.stdenv.hostPlatform.system}".default;
+          typewritePkg = inputs.typewrite.packages."${pkgs.stdenv.hostPlatform.system}".default;
+          canonPkg = inputs.canon.packages."${pkgs.stdenv.hostPlatform.system}".default;
 
         in
         esuper
@@ -244,7 +244,7 @@ let
       basePackage =
         if cfg.package != null then
           cfg.package
-        else if pkgs.stdenv.isDarwin then
+        else if pkgs.stdenv.hostPlatform.isDarwin then
           pkgs.emacs
         else if cfg.desktopType == "none" then
           pkgs.emacs-nox
@@ -439,7 +439,7 @@ in
         ++ defaultEmacsDeps
         ++ cfg.extraDependencies
         ++ cfg.extraPackages
-        ++ (optionals pkgs.stdenv.isLinux defaultLinuxDeps);
+        ++ (optionals pkgs.stdenv.hostPlatform.isLinux defaultLinuxDeps);
 
         sessionVariables = {
           DOOMLOCALDIR = stateDir;
@@ -458,7 +458,7 @@ in
     }
 
     # Linux-specific configuration
-    (mkIf pkgs.stdenv.isLinux {
+    (mkIf pkgs.stdenv.hostPlatform.isLinux {
       systemd.user.services.emacs = mkIf cfg.enableDaemon {
         Service = {
           Environment =
@@ -502,7 +502,7 @@ in
     })
 
     # macOS-specific configuration
-    (mkIf pkgs.stdenv.isDarwin {
+    (mkIf pkgs.stdenv.hostPlatform.isDarwin {
       home.packages = [ emacsClientApp ];
 
       launchd = mkIf cfg.enableDaemon {
