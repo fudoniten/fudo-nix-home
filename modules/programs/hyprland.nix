@@ -740,7 +740,7 @@ in
       libnotify # Notification library
 
       # File manager
-      xfce.thunar
+      thunar
 
       # Display and system control
       wlr-randr # Display configuration

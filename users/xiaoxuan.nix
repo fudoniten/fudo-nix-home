@@ -32,7 +32,7 @@ let
     ]) "systemCfg.desktop.type must be one of: x, wayland, darwin, none";
     null;
 
-  inherit (pkgs.stdenv) isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
 
   isGui = systemCfg.desktop.type != "none";
   isX = systemCfg.desktop.type == "x";

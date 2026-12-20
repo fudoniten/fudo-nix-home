@@ -15,7 +15,7 @@
 with lib;
 let
   isGui = systemOpts.desktop.type != "none";
-  isLinux = pkgs.stdenv.isLinux;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
   scale = config.fudo.displayScale;
 

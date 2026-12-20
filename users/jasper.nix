@@ -32,13 +32,13 @@ let
     ]) "systemCfg.desktop.type must be one of: x, wayland, darwin, none";
     null;
 
-  inherit (pkgs.stdenv) isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
 
   isGui = systemCfg.desktop.type != "none";
 
-  fudoPkgs = inputs.fudo-pkgs.packages."${pkgs.system}";
+  fudoPkgs = inputs.fudo-pkgs.packages."${pkgs.stdenv.hostPlatform.system}";
 
-  zen-browser = inputs.zen-browser.packages."${pkgs.system}".default;
+  zen-browser = inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default;
 
 in
 builtins.seq checkArgs {
@@ -98,7 +98,7 @@ builtins.seq checkArgs {
         pavucontrol
 
         # synths & plugins
-        surge-XT
+        surge-xt
         vital
         lsp-plugins
       ];

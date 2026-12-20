@@ -32,7 +32,7 @@ let
     ]) "systemCfg.desktop.type must be one of: x, wayland, darwin, none";
     null;
 
-  inherit (pkgs.stdenv) isLinux isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
 
   mkExt = shortId: guid: {
     name = guid;
@@ -189,11 +189,11 @@ let
   };
 
   # Access unstable packages for bleeding-edge tools
-  pkgsUnstable = inputs.nixpkgsUnstable.legacyPackages."${pkgs.system}";
+  pkgsUnstable = inputs.nixpkgsUnstable.legacyPackages."${pkgs.stdenv.hostPlatform.system}";
 
   # Taken from the input directly rather than relying on the fudo-pkgs
   # overlay, which NixOS hosts apply but standalone Home Manager doesn't.
-  fudoPkgs = inputs.fudo-pkgs.packages."${pkgs.system}";
+  fudoPkgs = inputs.fudo-pkgs.packages."${pkgs.stdenv.hostPlatform.system}";
 
   sessionEnvVariables = {
     ALTERNATE_EDITOR = "";
@@ -331,7 +331,7 @@ let
   # GUI packages for all desktop environments
   commonGuiPackages = with pkgs; [
     # Several GB, much of it fonts; LaTeX/PDF export only happens on desktops.
-    texlive.combined.scheme-full # Complete LaTeX distribution
+    texliveFull # Complete LaTeX distribution
 
     spotify # Music streaming service
   ];
@@ -761,11 +761,13 @@ builtins.seq checkArgs {
       ssh = {
         enable = true;
         package = pkgs.openssh_hpnWithKerberos;
-        matchBlocks."*" = {
-          addKeysToAgent = "yes";
-          compression = true;
-          controlMaster = "yes";
-          forwardAgent = true;
+        enableDefaultConfig = false;
+        settings."*" = {
+          AddKeysToAgent = "yes";
+          Compression = true;
+          ControlMaster = "yes";
+          ControlPath = "~/.ssh/master-%r@%n:%p";
+          ForwardAgent = true;
         };
       };
 
