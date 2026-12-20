@@ -202,7 +202,9 @@ let
 
     EMACS_ORG_DIRECTORY = "$HOME/Notes";
 
-    XDG_DATA_DIRS = "$XDG_DATA_DIRS:$HOME/.nix-profile/share/";
+    # mkDefault: on non-NixOS, targets.genericLinux sets a fuller value
+    # (system share dirs + the Nix profiles) that should win.
+    XDG_DATA_DIRS = mkDefault "$XDG_DATA_DIRS:$HOME/.nix-profile/share/";
   };
 
   isGui = systemCfg.desktop.type != "none";
