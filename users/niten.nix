@@ -202,7 +202,9 @@ let
 
     EMACS_ORG_DIRECTORY = "$HOME/Notes";
 
-    XDG_DATA_DIRS = "$XDG_DATA_DIRS:$HOME/.nix-profile/share/";
+    # mkDefault: on non-NixOS, targets.genericLinux sets a fuller value
+    # (system share dirs + the Nix profiles) that should win.
+    XDG_DATA_DIRS = mkDefault "$XDG_DATA_DIRS:$HOME/.nix-profile/share/";
   };
 
   isGui = systemCfg.desktop.type != "none";
@@ -807,15 +809,15 @@ builtins.seq checkArgs {
           name = "Liberation Serif";
         };
         sansSerif = mkDefault {
-          package = oxanium;
+          package = inputs.fudo-fonts.packages.${pkgs.stdenv.hostPlatform.system}.oxanium;
           name = "Oxanium";
         };
         monospace = mkDefault {
-          package = nerdfonts;
+          package = nerd-fonts.iosevka;
           name = "Iosevka Nerd Font";
         };
         emoji = mkDefault {
-          package = noto-fonts-emoji;
+          package = noto-fonts-color-emoji;
           name = "Noto Color Emoji";
         };
       };

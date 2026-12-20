@@ -33,25 +33,41 @@ let
       desktopType,
       hostname ? "",
       home-directory,
+      extraModules ? [ ],
     }:
-    (home-manager.lib.homeManagerConfiguration {
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
+    let
+      hm = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+        modules = [
+          (flake.mkModule.niten {
+            username = "test";
+            email = "test@example.com";
+            inherit
+              home-directory
+              stateVersion
+              desktopType
+              hostname
+              ;
+          })
+        ]
+        ++ extraModules;
       };
-      modules = [
-        (flake.mkModule.niten {
-          username = "test";
-          email = "test@example.com";
-          inherit
-            home-directory
-            stateVersion
-            desktopType
-            hostname
-            ;
-        })
+    in
+    {
+      drv = hm.activationPackage.drvPath;
+      # Stylix is off standalone, so nothing else forces these font
+      # packages, but a host that turns it on does. Force them here so a
+      # removed or renamed package (nerdfonts, noto-fonts-emoji) fails CI.
+      fonts = map (font: hm.config.stylix.fonts.${font}.package.name) [
+        "serif"
+        "sansSerif"
+        "monospace"
+        "emoji"
       ];
-    }).activationPackage.drvPath;
+    };
 
   nixos =
     {
@@ -107,6 +123,22 @@ in
       desktopType = "wayland";
       hostname = "system7";
       home-directory = "/home/test";
+    };
+    # What `nix run .#install` generates on a non-NixOS desktop
+    # (install/install.sh); install-work adds the lfs/sessionPath bits.
+    linux-generic-x = standalone {
+      system = "x86_64-linux";
+      desktopType = "x";
+      hostname = "some-desktop";
+      home-directory = "/home/test";
+      extraModules = [
+        {
+          programs.home-manager.enable = true;
+          targets.genericLinux.enable = true;
+          home.sessionPath = [ "$HOME/bin" ];
+          programs.git.lfs.enable = true;
+        }
+      ];
     };
     darwin = standalone {
       system = "aarch64-darwin";
