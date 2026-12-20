@@ -335,11 +335,11 @@
         "utils": "utils_4"
       },
       "locked": {
-        "lastModified": 1796762899,
-        "narHash": "sha256-wjRWMN7Bj3YHwtsPL78JBfHXRXawWLlIT7SafOCpZ6c=",
+        "lastModified": 1797791918,
+        "narHash": "sha256-wnCzs32XDsraQSxcttCmyt0oM3nCcP0xWr78JEdzTaA=",
         "owner": "fudoniten",
         "repo": "fudo-nix-pkgs",
-        "rev": "2932cfaa118c66031ff2079e702bdd9a0aa4d89e",
+        "rev": "f83576a6fcaead08a9c49b0238b01bbd904a0c85",
         "type": "github"
       },
       "original": {
