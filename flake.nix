@@ -10,6 +10,10 @@
 #     - Standalone Home Manager module for the niten user configuration
 #     - Can be used outside of NixOS (e.g., on macOS or non-NixOS Linux)
 #
+#   apps.<system>.install / apps.<system>.install-work
+#     - `nix run .#install`: set up standalone Home Manager for the current
+#       user on a non-NixOS machine (see install/install.sh)
+#
 # See README.md for usage examples and documentation.
 
 {
@@ -76,15 +80,54 @@
 
   outputs =
     { nixpkgs, home-manager, ... }@inputs:
-    {
-      # `nix fmt`: nixfmt (the official RFC 166 style) over the whole tree.
-      # `nix fmt -- --ci` checks without writing.
-      formatter = nixpkgs.lib.genAttrs [
+    let
+      forAllSystems = nixpkgs.lib.genAttrs [
         "x86_64-linux"
         "aarch64-linux"
         "x86_64-darwin"
         "aarch64-darwin"
-      ] (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+      ];
+
+      # `nix run .#install` / `.#install-work`: bootstrap standalone Home
+      # Manager (mkModule.niten) on a machine with Nix that isn't NixOS.
+      # See install/install.sh.
+      mkInstaller =
+        system: profile:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          release = nixpkgs.lib.trivial.release;
+          script = pkgs.writeShellApplication {
+            name = "fudo-home-install";
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.gnugrep
+              home-manager.packages.${system}.home-manager
+            ];
+            text = ''
+              FUDO_PROFILE="${profile}"
+              FUDO_SYSTEM="${system}"
+              FUDO_RELEASE="${release}"
+              FUDO_SOURCE="github:fudoniten/fudo-nix-home/${release}"
+              FUDO_DEFAULT_EMAIL="niten@fudo.org"
+            ''
+            + builtins.readFile ./install/install.sh;
+          };
+        in
+        {
+          type = "app";
+          program = "${script}/bin/fudo-home-install";
+          meta.description = "Install the niten Home Manager config (${profile}) on non-NixOS";
+        };
+    in
+    {
+      # `nix fmt`: nixfmt (the official RFC 166 style) over the whole tree.
+      # `nix fmt -- --ci` checks without writing.
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+
+      apps = forAllSystems (system: {
+        install = mkInstaller system "personal";
+        install-work = mkInstaller system "work";
+      });
 
       nixosModules = rec {
         default = home-configuration;
