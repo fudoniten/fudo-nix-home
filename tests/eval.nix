@@ -35,25 +35,39 @@ let
       home-directory,
       extraModules ? [ ],
     }:
-    (home-manager.lib.homeManagerConfiguration {
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
+    let
+      hm = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+        modules = [
+          (flake.mkModule.niten {
+            username = "test";
+            email = "test@example.com";
+            inherit
+              home-directory
+              stateVersion
+              desktopType
+              hostname
+              ;
+          })
+        ]
+        ++ extraModules;
       };
-      modules = [
-        (flake.mkModule.niten {
-          username = "test";
-          email = "test@example.com";
-          inherit
-            home-directory
-            stateVersion
-            desktopType
-            hostname
-            ;
-        })
-      ]
-      ++ extraModules;
-    }).activationPackage.drvPath;
+    in
+    {
+      drv = hm.activationPackage.drvPath;
+      # Stylix is off standalone, so nothing else forces these font
+      # packages, but a host that turns it on does. Force them here so a
+      # removed or renamed package (nerdfonts, noto-fonts-emoji) fails CI.
+      fonts = map (font: hm.config.stylix.fonts.${font}.package.name) [
+        "serif"
+        "sansSerif"
+        "monospace"
+        "emoji"
+      ];
+    };
 
   nixos =
     {

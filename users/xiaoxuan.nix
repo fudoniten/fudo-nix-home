@@ -143,15 +143,15 @@ builtins.seq checkArgs {
           name = "Liberation Serif";
         };
         sansSerif = mkDefault {
-          package = nerdfonts;
+          package = adwaita-fonts;
           name = "Adwaita Sans";
         };
         monospace = mkDefault {
-          package = nerdfonts;
+          package = nerd-fonts.iosevka;
           name = "Iosevka Nerd Font";
         };
         emoji = mkDefault {
-          package = noto-fonts-emoji;
+          package = noto-fonts-color-emoji;
           name = "Noto Color Emoji";
         };
       };
