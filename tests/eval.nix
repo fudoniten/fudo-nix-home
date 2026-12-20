@@ -33,6 +33,7 @@ let
       desktopType,
       hostname ? "",
       home-directory,
+      extraModules ? [ ],
     }:
     (home-manager.lib.homeManagerConfiguration {
       pkgs = import nixpkgs {
@@ -50,7 +51,8 @@ let
             hostname
             ;
         })
-      ];
+      ]
+      ++ extraModules;
     }).activationPackage.drvPath;
 
   nixos =
@@ -107,6 +109,22 @@ in
       desktopType = "wayland";
       hostname = "system7";
       home-directory = "/home/test";
+    };
+    # What `nix run .#install` generates on a non-NixOS desktop
+    # (install/install.sh); install-work adds the lfs/sessionPath bits.
+    linux-generic-x = standalone {
+      system = "x86_64-linux";
+      desktopType = "x";
+      hostname = "some-desktop";
+      home-directory = "/home/test";
+      extraModules = [
+        {
+          programs.home-manager.enable = true;
+          targets.genericLinux.enable = true;
+          home.sessionPath = [ "$HOME/bin" ];
+          programs.git.lfs.enable = true;
+        }
+      ];
     };
     darwin = standalone {
       system = "aarch64-darwin";
