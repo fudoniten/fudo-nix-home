@@ -104,7 +104,7 @@ in
 
     model = mkOption {
       type = str;
-      default = "z-ai/glm-5.3";
+      default = "~deepseek/deepseek-flash-latest";
       description = "OpenRouter model id for the main agent.";
     };
 
