@@ -142,6 +142,12 @@ backup`. After that, `home-manager switch` applies changes and `nix flake
 update --flake ~/.config/home-manager` pulls updates. Pass `--help` (after
 `--`) for overrides such as `--desktop`, `--email` or `--force`.
 
+The desktop UI scale defaults to 2, which suits 4k screens. On a normal
+(1080p-class) screen everything will look huge: install with `--scale 1`, or
+on an existing install set `fudo.displayScale = 1;` in
+`~/.config/home-manager/flake.nix` (the installer leaves a commented line for
+it) and run `home-manager switch`.
+
 On Linux, if the switch prints a `sudo .../non-nixos-gpu-setup` command, run
 it once so Nix-built GUI apps (kitty, Emacs) can use the GPU.
 

@@ -35,7 +35,9 @@ in
       way macOS does on Retina displays -- much crisper on high-DPI panels,
       but everything is twice as large, so drop to 1.5 or 1.25 (or 1 on
       low-DPI screens) if it's too big. Used as the Hyprland monitor scale
-      and the GNOME scaling factor.
+      and the GNOME scaling factor (which elementary OS's Pantheon reads
+      too). The default assumes a 4k screen; set `fudo.displayScale = 1;`
+      for normal size on a 1080p-class screen.
     '';
   };
 

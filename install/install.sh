@@ -19,6 +19,7 @@ dir="${XDG_CONFIG_HOME:-$HOME/.config}/home-manager"
 source_url="$FUDO_SOURCE"
 assume_yes=0
 force=0
+scale=""
 
 usage() {
   cat <<USAGE
@@ -34,6 +35,8 @@ Options:
   --personal         Use the personal profile (default)
   --desktop TYPE     x, wayland, darwin or none (default: auto-detected)
   --hostname NAME    Hostname passed to the config (default: $(uname -n))
+  --scale N          Desktop UI scale, fudo.displayScale (default: 2, for 4k
+                     screens; use 1 on normal 1080p-class screens)
   --dir DIR          Where to write the flake (default: $dir)
   --source URL       fudo-nix-home flake URL (default: $FUDO_SOURCE)
   --force            Overwrite an existing flake.nix in DIR
@@ -54,6 +57,7 @@ while [ $# -gt 0 ]; do
     --personal) profile=personal; shift ;;
     --desktop) desktop="${2:?--desktop needs a value}"; shift 2 ;;
     --hostname) host="${2:?--hostname needs a value}"; shift 2 ;;
+    --scale) scale="${2:?--scale needs a value}"; shift 2 ;;
     --dir) dir="${2:?--dir needs a value}"; shift 2 ;;
     --source) source_url="${2:?--source needs a value}"; shift 2 ;;
     --force) force=1; shift ;;
@@ -93,6 +97,11 @@ case "$desktop" in
   *) die "--desktop must be one of: x, wayland, darwin, none (got '$desktop')" ;;
 esac
 
+case "$scale" in
+  "") ;;
+  *[!0-9.]* | *.*.* | .* | *.) die "--scale must be a number like 1, 1.5 or 2 (got '$scale')" ;;
+esac
+
 if [ -z "$email" ]; then
   if [ "$profile" = work ]; then
     if [ "$assume_yes" = 1 ] || [ ! -t 0 ]; then
@@ -121,6 +130,7 @@ echo "  email:         $email"
 echo "  hostname:      $host"
 echo "  system:        $FUDO_SYSTEM"
 echo "  desktop type:  $desktop"
+echo "  display scale: ${scale:-2 (default)}"
 echo "  release:       $FUDO_RELEASE"
 echo "  flake:         $flake"
 if [ -e "$flake" ] && [ "$force" = 0 ]; then
@@ -159,6 +169,18 @@ if [ ! -e "$flake" ] || [ "$force" = 1 ]; then
             targets.genericLinux.enable = true;"
       ;;
   esac
+  if [ "$desktop" != none ] && [ "$desktop" != darwin ]; then
+    if [ -n "$scale" ]; then
+      extra_modules+="
+            # Desktop UI scale (2 suits 4k; 1 is normal size for 1080p).
+            fudo.displayScale = $scale;"
+    else
+      extra_modules+="
+            # Desktop UI scale. The default, 2, suits 4k screens; set 1 for
+            # normal size on a 1080p-class screen.
+            # fudo.displayScale = 1;"
+    fi
+  fi
   if [ "$profile" = work ]; then
     extra_modules+="
             home.sessionPath = [ \"\$HOME/bin\" ];
