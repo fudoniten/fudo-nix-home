@@ -32,7 +32,7 @@ let
     ]) "systemCfg.desktop.type must be one of: x, wayland, darwin, none";
     null;
 
-  inherit (pkgs.stdenv) isLinux isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
 
   mkExt = shortId: guid: {
     name = guid;
