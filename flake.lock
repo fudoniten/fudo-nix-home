@@ -530,11 +530,11 @@
     "niten-doom-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1794900901,
-        "narHash": "sha256-POCo00tx7Dam0hx8vN7iafdC8DeE7aJl6krqEgiIXU0=",
+        "lastModified": 1797738615,
+        "narHash": "sha256-IgFGdfJ+NmLPRs5k9uMsUUoIOP5yKJp2qFFnN+R5ZS8=",
         "owner": "fudoniten",
         "repo": "doom-emacs-config",
-        "rev": "77fde9a69a4ec77d0ef6d153d76f37efb37ff781",
+        "rev": "f09ad4013271ea1180e20f601360009a88f293c3",
         "type": "github"
       },
       "original": {
