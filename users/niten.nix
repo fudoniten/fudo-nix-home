@@ -765,7 +765,10 @@ builtins.seq checkArgs {
           addKeysToAgent = "yes";
           compression = true;
           controlMaster = "yes";
-          forwardAgent = true;
+          # Off: every host trusts the same workstation keys, so a forwarded
+          # agent would let root on any host you visit reach all the others.
+          # Use `ssh -J` for hops instead.
+          forwardAgent = false;
         };
       };
 
